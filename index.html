@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Birthday Wish Maker | Md Abdullah Fahim</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@1,600&family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Noto+Serif+Bengali:wght@600;800&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0b08;--card:#17130c;--ac:#e6c36a}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Hind Siliguri',sans-serif;background:var(--bg);color:#f7ecd0;min-height:100vh;display:flex;flex-direction:column;transition:background .6s,color .6s}
+h1,h2{font-family:'Playfair Display','Noto Serif Bengali',serif;line-height:1.15}
+a{color:inherit}
+header{display:flex;justify-content:space-between;gap:10px;padding:18px 20px;max-width:1120px;width:100%;margin:auto}
+header a{text-decoration:none;font-weight:600}
+footer{margin-top:auto;text-align:center;padding:30px 16px;opacity:.85}
+.hero{display:none}
+main{width:100%;max-width:1120px;margin:auto;padding:8px 16px;display:grid;gap:32px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:860px){main:not(.wish){grid-template-columns:1fr 1fr}main:not(.wish)>div{position:sticky;top:20px}}
+main.wish{max-width:640px}
+.box{background:#fff;color:#1d1a24;border-radius:20px;padding:clamp(18px,4vw,34px);box-shadow:0 30px 80px #0006}
+.box h1{font-size:clamp(2rem,6vw,3rem);margin-bottom:6px}
+label{display:block;font-weight:600;margin-top:16px}
+input,textarea{width:100%;margin-top:6px;padding:13px 14px;font:inherit;font-size:16px;color:#1d1a24;background:#f6f5f8;border:2px solid #cfcbd8;border-radius:10px}
+input:focus,textarea:focus{outline:0;border-color:#1d1a24;background:#fff}
+#name{font-size:1.35rem;font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+button{font:inherit;font-weight:600;padding:13px 18px;border:0;border-radius:10px;background:var(--ac);color:#120b12;cursor:pointer;transition:transform .2s}
+button:hover{transform:translateY(-2px)}
+button:focus-visible,a:focus-visible{outline:3px solid #3b82f6}
+.themes button{min-height:58px;color:#fff;text-shadow:0 1px 3px #000;border:3px solid #fff;padding:6px}
+.themes button[aria-pressed=true]{outline:3px solid #1d1a24}
+.wide{width:100%;margin-top:20px;background:#1d1a24;color:#fff}
+#status{margin-top:10px}
+#card{background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--ac) 28%,transparent),transparent 65%),var(--card);border-radius:200px 200px 20px 20px;padding:64px 24px 36px;text-align:center;overflow-wrap:anywhere;box-shadow:0 30px 80px #0007}
+#title{font-size:clamp(2rem,7vw,3.2rem);color:var(--ac)}
+#num{font:800 clamp(7rem,34vw,13rem)/1 'Playfair Display',serif;color:transparent;-webkit-text-stroke:2px var(--ac)}
+#art{font-size:2.4rem}
+#sub{font-size:1.2rem}#date{opacity:.75}
+#msg{white-space:pre-wrap;margin:26px auto;max-width:34ch;font:italic 600 1.35rem/1.6 'Playfair Display','Noto Serif Bengali',serif}
+#by{color:var(--ac);font-size:1.15rem}
+#party{margin-top:22px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px;text-align:center}
+.stats div{border-top:2px solid var(--ac);padding:10px 2px}
+.stats b{display:block;font-size:1.4rem}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.screen{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#0d0b08;color:#f3dfa6;text-align:center;padding:20px;transition:opacity .8s,visibility .8s,transform .8s}
+.screen.gone{opacity:0;visibility:hidden;transform:scale(1.15)}
+.ring{width:70px;height:70px;border-radius:50%;border:2px solid #e6c36a33;border-top-color:#e6c36a;animation:spin 1s linear infinite}
+#gift{width:min(280px,80vw);height:180px;background:linear-gradient(32deg,#e9d9ae 49.6%,transparent 50%),linear-gradient(-32deg,#e9d9ae 49.6%,transparent 50%),#f7ebc9;animation:float 3s ease-in-out infinite}
+#gift span{display:grid;place-items:center;width:68px;height:68px;margin:auto;border-radius:50%;background:#8c1c30;color:#f7ebc9;font-size:28px}
+.pop>*{animation:in 1s cubic-bezier(.2,.8,.2,1) both}
+.pop>:nth-child(2){animation-delay:.3s}.pop>:nth-child(3){animation-delay:.5s}.pop>:nth-child(4){animation-delay:.8s}.pop>:nth-child(5){animation-delay:1s}.pop>:nth-child(6){animation-delay:1.3s}.pop>:nth-child(7){animation-delay:1.8s}
+@keyframes in{from{opacity:0;transform:translateY(30px);filter:blur(8px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{50%{transform:translateY(-10px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#pic{display:block;width:180px;height:180px;object-fit:cover;border-radius:50%;margin:0 auto 20px;border:4px solid var(--ac);box-shadow:0 0 30px color-mix(in srgb,var(--ac) 50%,transparent)}
+#nophoto{margin-top:8px;padding:8px 14px;background:#eeecf2}
+#card{transition:transform .2s ease-out}
+#candles{margin-top:24px}
+#candles button{width:10px;height:44px;padding:0;margin:42px 16px 0;border-radius:4px;position:relative;background:repeating-linear-gradient(45deg,#fff 0 5px,var(--ac) 5px 10px)}
+#candles button::after{content:"";position:absolute;bottom:46px;left:-5px;width:20px;height:28px;border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 50% 70%,#fff7a8,#ff9d00 60%,#ff4d00);box-shadow:0 0 26px 9px #ffb30077;animation:flame .35s infinite alternate}
+#candles button.out::after{opacity:0;animation:none;transition:.5s}
+@keyframes flame{to{transform:scale(.85,1.15) rotate(6deg)}}
+[hidden]{display:none!important}
+/* modern animated wish page */
+.aurora,.marquee,.bokeh{display:none}
+.wish .aurora{display:block;position:fixed;inset:0;z-index:-1;overflow:hidden}
+.aurora i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;background:radial-gradient(circle,var(--ac),transparent 65%);opacity:.3;animation:drift 14s ease-in-out infinite alternate}
+.aurora i:nth-child(1){top:-35vmax;left:-30vmax}
+.aurora i:nth-child(2){bottom:-35vmax;right:-30vmax;background:radial-gradient(circle,#b15cff,transparent 65%);animation-delay:-5s}
+.aurora i:nth-child(3){top:25%;left:20%;background:radial-gradient(circle,#ff4d8d,transparent 65%);opacity:.18;animation-delay:-9s}
+.wish .bokeh{display:block;position:fixed;bottom:-30px;border-radius:50%;background:var(--ac);z-index:-1;animation:rise 12s linear infinite}
+.wish .marquee{display:block;overflow:hidden;white-space:nowrap;transform:rotate(-2deg) scale(1.03);background:var(--ac);color:#120b12;font-weight:600;padding:8px 0;margin:6px 0 20px}
+.marquee span{display:inline-block;animation:scroll 18s linear infinite}
+@property --spin{syntax:"<angle>";inherits:false;initial-value:0deg}
+.wish #card{position:relative;background:#ffffff12;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.wish #card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:3px;pointer-events:none;background:conic-gradient(from var(--spin),var(--ac),#ff4d8d,#b15cff,#4cc9f0,var(--ac));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:turn 5s linear infinite}
+.wish .box,.wish #own{position:relative}
+body.wish:not([data-light]) #card{color:#fff!important}
+.wish[data-light] #card{background:#fffc}
+.w{display:inline-block;animation:word .8s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(var(--i)*.12s + .5s)}
+#title .w{animation:word .8s cubic-bezier(.2,1.6,.4,1) both,wave 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*.15s),calc(var(--i)*.2s + 1s)}
+.wish #title{background:none;animation:none;color:var(--ac)!important;text-shadow:0 0 24px color-mix(in srgb,var(--ac) 70%,transparent)}
+.wish #pic{animation:halo 2.5s ease-out infinite}
+.wish #num{animation:glow 2s ease-in-out infinite alternate}
+.wish .stats div{border:1px solid #fff3;border-radius:14px;background:#ffffff14;animation:float 3s ease-in-out infinite}
+.stats div:nth-child(2){animation-delay:.3s!important}.stats div:nth-child(3){animation-delay:.6s!important}
+.wish button:not(#candles button){border-radius:40px;box-shadow:0 0 22px color-mix(in srgb,var(--ac) 45%,transparent)}
+@keyframes drift{to{transform:translate(18vmax,14vmax) scale(1.3)}}
+@keyframes rise{to{transform:translate(40px,-110vh);opacity:0}}
+@keyframes scroll{to{transform:translateX(-50%)}}
+@keyframes turn{to{--spin:360deg}}
+@keyframes word{from{opacity:0;transform:translateY(24px) scale(.4) rotate(-8deg)}}
+@keyframes wave{50%{translate:0 -7px}}
+@keyframes halo{from{box-shadow:0 0 0 0 var(--ac)}to{box-shadow:0 0 0 30px transparent}}
+@keyframes glow{to{filter:drop-shadow(0 0 22px var(--ac));transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+/* decorations */
+body{overflow-x:hidden}
+.lights{display:flex;justify-content:space-between;height:46px;border-top:2px solid #8a7a55;padding:0 4px}
+.lights i{width:14px;height:20px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;margin-top:6px;background:var(--c);box-shadow:0 0 18px 6px var(--c);animation:blink 1.4s ease-in-out infinite alternate}
+.lights i:nth-child(even){margin-top:20px;animation-delay:.7s}
+.mandala{position:fixed;width:min(120vw,900px);aspect-ratio:1;left:50%;top:50%;translate:-50% -50%;border-radius:50%;z-index:-1;opacity:.16;pointer-events:none;background:repeating-conic-gradient(var(--ac) 0 5deg,transparent 5deg 15deg);-webkit-mask:repeating-radial-gradient(circle,#000 0 26px,transparent 26px 40px);mask:repeating-radial-gradient(circle,#000 0 26px,transparent 26px 40px);animation:turnr 80s linear infinite}
+.petal{position:fixed;top:-40px;z-index:3;pointer-events:none;animation:petal linear infinite}
+.side{position:fixed;bottom:-20px;z-index:-1;pointer-events:none;font-size:clamp(40px,8vw,90px);animation:bob 5s ease-in-out infinite}
+.ribbon{display:table;margin:0 auto 22px;padding:8px 28px;font-weight:600;color:#120b12;background:linear-gradient(90deg,#b8860b,#ffe9a0,#b8860b);clip-path:polygon(0 0,100% 0,92% 50%,100% 100%,0 100%,8% 50%);animation:bob 3s ease-in-out infinite}
+.corner{position:absolute;font-size:30px;animation:bob 4s ease-in-out infinite;pointer-events:none}
+.box{border-top:8px solid transparent;border-image:none;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#e6c36a,#ff4d8d,#b15cff,#4cc9f0) border-box}
+@keyframes blink{to{opacity:.35}}
+@keyframes turnr{to{rotate:360deg}}
+@keyframes petal{to{transform:translate(90px,110vh) rotate(600deg)}}
+@keyframes bob{50%{translate:0 -10px;rotate:4deg}}
+@media(prefers-reduced-motion:reduce){.petal{display:none}}
+/* stylish type, quotes, extra motion */
+#title,.wish #title,.box h1,.ribbon{font-family:'Great Vibes','Noto Serif Bengali',cursive;font-weight:400}
+#title{font-size:clamp(2.8rem,11vw,4.6rem);line-height:1.25}
+.box h1{font-size:clamp(2.6rem,9vw,3.8rem)}.ribbon{font-size:1.7rem}
+#card #msg{font-family:'Cormorant Garamond','Noto Serif Bengali',serif;font-size:1.6rem}
+#msg::before,#msg::after{display:block;font:5rem/.7 'Playfair Display',serif;color:var(--ac);animation:bob 4s ease-in-out infinite}
+#msg::before{content:"“";text-align:left;padding-top:22px}
+#msg::after{content:"”";text-align:right;padding-top:18px}
+#by{font-family:'Great Vibes','Noto Serif Bengali',cursive;font-size:2.1rem;font-weight:400}
+.box>*{animation:unfold .8s both}
+.box>:nth-child(2){animation-delay:.1s}.box>:nth-child(3){animation-delay:.2s}.box>:nth-child(4){animation-delay:.3s}.box>:nth-child(5){animation-delay:.4s}.box>:nth-child(n+6){animation-delay:.5s}
+input,textarea,button{transition:transform .3s,box-shadow .3s,border-color .3s}
+input:focus,textarea:focus{transform:scale(1.02);box-shadow:0 8px 24px #e6c36a66}
+.wish #card{animation:open 1.4s cubic-bezier(.2,.8,.2,1) both}
+.wish #card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 40%,#ffffff30 50%,transparent 60%) 200% 0/250% 100%;animation:sweep 5s ease-in-out infinite}
+.trail{position:fixed;z-index:6;pointer-events:none;color:#ffe9a0;animation:fade 1s forwards}
+@keyframes unfold{from{opacity:0;transform:translateY(24px)}}
+@keyframes open{from{opacity:0;clip-path:inset(50% 0 50% 0);transform:scale(.9)}to{clip-path:inset(-40px)}}
+@keyframes sweep{60%,100%{background-position:-100% 0}}
+@keyframes fade{to{opacity:0;transform:translateY(30px) rotate(180deg) scale(.2)}}
+</style>
+</head>
+<body>
+<div class="screen" id="loader"><div class="ring"></div><h2>Preparing your celebration…</h2></div>
+<div class="screen gone" id="giftbox"><h2>A letter for you</h2><button type="button" id="gift" aria-label="Open your letter"><span>✦</span></button><p>Tap the seal to open it</p></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="mandala" aria-hidden="true"></div>
+<div class="lights" id="lights" aria-hidden="true"></div>
+<header>
+  <a href="https://mdabdullahfahim.github.io">🏠 Home</a>
+  <a class="brand" id="newLink">🎂 Birthday Wish Maker</a>
+</header>
+<div class="hero" id="hero"><h1>Make someone’s birthday shine</h1><p>Write a wish, choose a design and send the surprise.</p></div>
+<div class="marquee" aria-hidden="true"><span id="ticker"></span></div>
+<main>
+  <form class="box" id="form">
+    <h1>Whose birthday is it?</h1>
+    <label>Birthday person's name<input id="name" maxlength="40" required placeholder="Type the name here"></label>
+    <div class="two">
+      <label>Birth date<input id="dob" type="date" required></label>
+      <label>Turning age<input id="age" type="number" min="1" max="120" required></label>
+    </div>
+    <label>His or her photo (optional)<input id="photo" type="file" accept="image/*"></label>
+    <button type="button" id="nophoto" hidden>Remove photo</button>
+    <label>Your wish<textarea id="note" rows="4" maxlength="500" placeholder="Leave empty to use our wish"></textarea></label>
+    <label>From<input id="from" maxlength="40" required placeholder="Your name"></label>
+    <label>Design</label>
+    <div class="themes" id="themes"></div>
+    <button class="wide" id="make">Create wish link</button>
+    <p id="status" role="status"></p>
+    <div id="share" hidden>
+      <input id="url" readonly>
+      <button type="button" class="wide" id="copy">Copy link</button>
+      <button type="button" class="wide" id="wa">Send on WhatsApp</button>
+    </div>
+  </form>
+  <div>
+    <section id="card" aria-live="polite">
+      <span class="ribbon">Happy Birthday</span>
+      <img id="pic" alt="Birthday photo" hidden>
+      <h1 id="title"></h1>
+      <div id="num" aria-hidden="true"></div>
+      <div id="art"></div>
+      <h2 id="sub"></h2>
+      <p id="date"></p>
+      <p id="msg"></p>
+      <p><strong id="by"></strong></p>
+      <div id="candles" hidden>
+        <p id="wishline">Make a wish, then tap each candle.</p>
+        <button type="button" aria-label="Blow out candle"></button><button type="button" aria-label="Blow out candle"></button><button type="button" aria-label="Blow out candle"></button>
+      </div>
+      <button type="button" id="party" hidden>More fireworks</button>
+    </section>
+    <div class="actions">
+      <button type="button" id="mute">🔊 Sound on</button>
+      <button type="button" id="pdf">⬇️ Download PDF card</button>
+      <button type="button" id="music" hidden>🎵 Play birthday tune</button>
+    </div>
+    <div class="stats" id="stats" hidden></div>
+    <p id="own" hidden style="text-align:center;margin-top:16px"><a href="./index.html">Make your own wish page</a></p>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@4.0.0/dist/jspdf.umd.min.js"></script>
+<footer>Developed by <a href="https://mdabdullahfahim.github.io"><strong>Md Abdullah Fahim</strong></a></footer>
+
+<script>setTimeout(()=>document.getElementById("loader").classList.add("gone"),7000)</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, addDoc, getDoc, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ===== PASTE YOUR FIREBASE CONFIG HERE =====
+// Paste your Cloudflare Worker address here for WhatsApp/Messenger previews (no slash at the end)
+const SHARE_BASE = "https://birthday.abdullahfahim01823281.workers.dev";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDf_SkkgmMBseueNz1nk41usGEmdduRqE8",
+  authDomain: "birthday-gen.firebaseapp.com",
+  projectId: "birthday-gen",
+  storageBucket: "birthday-gen.firebasestorage.app",
+  messagingSenderId: "475126363355",
+  appId: "1:475126363355:web:a4ee58b1846da0728008fe"
+};
+// ===========================================
+
+// id: [label, art, floating emoji, background, card, accent, text, default wish]
+const T = {
+  gold:    ["Black Gold","🥂",["✦","✨"],"#0d0b08","#17130c","#e6c36a","#f7ecd0","Here's to your success, your health and the year you deserve."],
+  galaxy:  ["Midnight","🌙",["✦","⭐"],"#070b1f","#111836","#9db4ff","#eef1ff","May this year take you further than you imagined."],
+  love:    ["Rose","🌹",["❤️","✦"],"#2a0612","#3d0b1c","#ff8fab","#ffe9ee","Every year with you is my favourite. Happy birthday, love."],
+  cake:    ["Champagne","🍾",["✨","✦"],"#efe4cf","#fffaf0","#8a5a0a","#2e2414","Raise a glass to you and everything ahead."],
+  balloon: ["Ocean","🌊",["✦","💧"],"#062a33","#0a3b47","#6fe3d4","#e6fffb","Calm seas, big adventures and a wonderful year."],
+  garden:  ["Emerald","🌿",["🍃","✦"],"#06210f","#0c3019","#9fe0a8","#effff1","Wishing you growth, peace and good company."]
+};
+
+const $ = id => document.getElementById(id);
+let theme = "gold", shown = null, photo = "";
+const ready = !firebaseConfig.apiKey.startsWith("YOUR_");
+const db = ready ? getFirestore(initializeApp(firebaseConfig)) : null;
+const id = new URLSearchParams(location.search).get("id");
+$("newLink").href = location.pathname;
+
+function render(d) {
+  shown = d;
+  const [, art, , bg, card, ac, ink, wish] = T[d.theme] || T.gold;
+  const s = document.documentElement.style;
+  s.setProperty("--bg", bg); s.setProperty("--card", card); s.setProperty("--ac", ac);
+  $("card").style.color = ink;
+  const dark = d.theme !== "cake";
+  document.body.style.color = dark ? "#fff" : ink;
+  $("party").style.color = d.theme === "cake" ? "#fff" : "#120b12";
+  // textContent only, so user input can never run as code
+  if (d.theme !== render.last) { render.last = d.theme; const c = $("card"); c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); }
+  $("title").textContent = "Happy Birthday, " + (d.name || "Friend") + "!";
+  $("art").textContent = art;
+  const hasPic = String(d.photo || "").startsWith("data:image/jpeg;base64,");
+  if (hasPic) $("pic").src = d.photo; else $("pic").removeAttribute("src");
+  $("pic").hidden = !hasPic;
+  $("num").textContent = d.age || "";
+  $("sub").textContent = d.age ? "You are " + d.age + " today 🎉" : "";
+  $("date").textContent = d.dob ? "Born on " + new Date(d.dob + "T00:00").toLocaleDateString("en-GB", {day:"numeric",month:"long",year:"numeric"}) : "";
+  $("msg").textContent = d.note || wish;
+  $("by").textContent = "From: " + (d.from || "Someone special");
+}
+
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let audio, muted = false, parts = [], running = false;
+function tone(freq, when, len, type = "triangle", vol = .18, slide) {
+  if (muted) return;
+  audio ||= new AudioContext();
+  audio.resume();
+  const t = audio.currentTime + when, o = audio.createOscillator(), g = audio.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + len);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g).connect(audio.destination);
+  o.start(t); o.stop(t + len);
+}
+const chime = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .09, .5, "sine"));
+
+function burst(px, py) {
+  tone(160, 0, .35, "sawtooth", .1, 40);
+  tone(1800, .05, .25, "square", .02, 600);
+  if (calm) return;
+  const color = ["#ffd97a","#fff4d6","#ff8fab","#9db4ff","#7cf2c4"][Math.floor(Math.random() * 5)];
+  for (let i = 0; i < 80; i++) {
+    const angle = Math.random() * 6.283, v = Math.random() * 6 + 1;
+    parts.push({ x: px, y: py, vx: Math.cos(angle) * v, vy: Math.sin(angle) * v, life: 1, color });
+  }
+  if (!running) { running = true; draw(); }
+}
+function draw() {
+  const cv = $("sky"), x = cv.getContext("2d");
+  if (cv.width !== innerWidth || cv.height !== innerHeight) { cv.width = innerWidth; cv.height = innerHeight; }
+  x.clearRect(0, 0, cv.width, cv.height);
+  parts = parts.filter(p => p.life > 0);
+  for (const p of parts) {
+    p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy = p.vy * .97 + .07; p.life -= .014;
+    x.globalAlpha = Math.max(p.life, 0); x.fillStyle = p.color;
+    x.beginPath(); x.arc(p.x, p.y, 2.6, 0, 6.3); x.fill();
+  }
+  if (parts.length) requestAnimationFrame(draw); else running = false;
+}
+function celebrate() {
+  for (let i = 0; i < 6; i++)
+    setTimeout(() => burst(innerWidth * (.15 + Math.random() * .7), innerHeight * (.12 + Math.random() * .4)), i * 420);
+}
+
+// Happy Birthday melody (public domain)
+let tuneEnds = 0;
+function playTune() {
+  if (Date.now() < tuneEnds) return;
+  const hz = {G:392,A:440,B:494,C:523,D:587,E:659,F:698,H:784};
+  let t = .6;
+  "G.5 G.5 A1 G1 C1 B2 G.5 G.5 A1 G1 D1 C2 G.5 G.5 H1 E1 C1 B1 A2 F.5 F.5 E1 C1 D1 C2".split(" ").forEach(n => {
+    const len = Number(n.slice(1)) * .45;
+    tone(hz[n[0]], t, len);
+    t += len;
+  });
+  tuneEnds = Date.now() + t * 1000;
+}
+
+const read = () => ({
+  name: $("name").value.trim(), dob: $("dob").value, age: Number($("age").value),
+  note: $("note").value.trim(), from: $("from").value.trim(), theme, photo
+});
+
+async function openWish() {
+  $("form").hidden = true;
+  $("hero").hidden = true;
+  $("pdf").hidden = true;
+  document.querySelector("main").className = "wish";
+  $("card").hidden = true;
+  $("own").hidden = false;
+  const fail = text => { $("card").hidden = false; $("card").textContent = text; };
+  if (!ready) return fail("Firebase is not set up yet.");
+  try {
+    const snap = await getDoc(doc(db, "wishes", id));
+    if (!snap.exists()) return fail("This wish was not found. Check that the whole link was copied.");
+    $("card").hidden = false;
+    render(snap.data());
+    $("party").hidden = false;
+    $("pdf").hidden = false;
+    $("music").hidden = false;
+    showStats(snap.data().dob);
+    document.title = "Happy Birthday, " + snap.data().name + "!";
+    $("giftbox").classList.remove("gone");
+    $("gift").onclick = () => {
+      $("giftbox").classList.add("gone");
+      render.last = null; render(shown); celebrate();
+    };
+  } catch (e) {
+    console.error(e);
+    fail("Could not load the wish. Check your internet and reload.");
+  }
+}
+
+for (const [key, v] of Object.entries(T)) {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = v[0];
+  b.style.background = `linear-gradient(135deg, ${v[3]}, ${v[5]})`;
+  b.setAttribute("aria-pressed", key === theme);
+  b.onclick = () => {
+    theme = key;
+    [...$("themes").children].forEach(c => c.setAttribute("aria-pressed", c === b));
+    render(read());
+  };
+  $("themes").append(b);
+}
+
+$("dob").max = new Date().toLocaleDateString("en-CA");
+$("dob").onchange = () => {
+  const y = Number($("dob").value.slice(0, 4));
+  const a = new Date().getFullYear() - y;
+  if (a > 0 && a <= 120) $("age").value = a;
+  render(read());
+};
+$("form").oninput = () => { $("share").hidden = true; render(read()); };
+
+// Shrink the photo in the browser so it fits inside one Firestore document
+$("photo").onchange = async () => {
+  const file = $("photo").files[0];
+  if (!file) return;
+  $("make").disabled = true;
+  try {
+    const bmp = await createImageBitmap(file);
+    const side = Math.min(bmp.width, bmp.height);
+    const c = document.createElement("canvas");
+    c.width = c.height = 500;
+    c.getContext("2d").drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, 500, 500);
+    let q = .85;
+    do { photo = c.toDataURL("image/jpeg", q); q -= .1; } while (photo.length > 250000 && q > .3);
+    $("nophoto").hidden = false;
+    $("status").textContent = "";
+  } catch {
+    photo = "";
+    $("status").textContent = "That photo could not be read. Try a JPG or PNG.";
+  }
+  $("make").disabled = false;
+  render(read());
+};
+$("nophoto").onclick = () => {
+  photo = ""; $("photo").value = ""; $("nophoto").hidden = true; $("share").hidden = true; render(read());
+};
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const d = read();
+  if (!d.name || !d.from) return $("status").textContent = "Enter both names.";
+  if (!ready) return $("status").textContent = "Add your Firebase config to create links.";
+  $("make").disabled = true;
+  $("status").textContent = "Creating your link…";
+  try {
+    const ref = await addDoc(collection(db, "wishes"), { ...d, preview: await previewImage(d), createdAt: serverTimestamp() });
+    $("url").value = SHARE_BASE ? SHARE_BASE + "/" + ref.id : location.origin + location.pathname + "?id=" + ref.id;
+    $("share").hidden = false;
+    $("status").textContent = "Your link is ready. Send it to " + d.name + ".";
+  } catch (err) {
+    console.error(err);
+    $("status").textContent = "Could not save. Check your Firestore rules and internet.";
+  }
+  $("make").disabled = false;
+};
+
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("url").value); $("status").textContent = "Link copied."; }
+  catch { $("url").select(); $("status").textContent = "Press and hold the link to copy it."; }
+};
+$("wa").onclick = () => window.open("https://wa.me/?text=" + encodeURIComponent("A birthday surprise for you 🎁 " + $("url").value));
+$("party").onclick = () => { celebrate(); };
+
+
+function showStats(dob) {
+  const days = Math.floor((Date.now() - new Date(dob + "T00:00")) / 864e5);
+  if (!(days > 0)) return;
+  [[days, "days"], [Math.floor(days / 7), "weeks"], [days * 24, "hours"]].forEach(([n, word]) => {
+    const box = document.createElement("div"), num = document.createElement("b");
+    num.textContent = n.toLocaleString("en-US");
+    box.append(num, word + " of you");
+    $("stats").append(box);
+  });
+  $("stats").hidden = false;
+}
+
+$("music").onclick = () => { muted = false; $("mute").textContent = "🔊 Sound on"; playTune(); };
+$("mute").onclick = () => {
+  muted = !muted;
+  if (muted) { audio?.close(); audio = null; tuneEnds = 0; }
+  $("mute").textContent = muted ? "🔇 Sound off" : "🔊 Sound on";
+};
+// Wrap whole words (never single letters, so Bangla stays joined)
+function animateWords(el) {
+  const pieces = el.textContent.split(/(\s+)/);
+  let i = 0;
+  el.replaceChildren(...pieces.map(p => {
+    if (!p.trim()) return p;
+    const span = document.createElement("span");
+    span.className = "w"; span.textContent = p; span.style.setProperty("--i", i++);
+    return span;
+  }));
+}
+function dressUp() {
+  animateWords($("title")); animateWords($("msg"));
+  document.body.toggleAttribute("data-light", shown.theme === "cake");
+  $("ticker").textContent = ("Happy birthday " + shown.name + " ✦ ").repeat(16);
+  for (let i = 0; i < 22; i++) {
+    const d = document.createElement("i"), size = 4 + Math.random() * 10;
+    d.className = "bokeh";
+    d.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px;opacity:${.2 + Math.random() * .5};animation-delay:-${Math.random() * 12}s`;
+    document.body.append(d);
+  }
+}
+
+$("gift").addEventListener("click", () => {
+  setTimeout(dressUp, 0);
+  document.body.classList.add("wish");
+  chime(); playTune();
+  $("candles").hidden = false;
+  const goal = Number(shown.age) || 0, start = performance.now();
+  (function count(now) {
+    const k = Math.min((now - start) / 2200, 1);
+    $("num").textContent = Math.round(goal * k);
+    if (k < 1) requestAnimationFrame(count);
+  })(start);
+});
+
+// Tap each candle to blow it out
+document.querySelectorAll("#candles button").forEach(b => b.onclick = () => {
+  b.classList.add("out"); b.disabled = true;
+  tone(900, 0, .3, "sine", .15, 120);
+  if (!document.querySelector("#candles button:not(.out)")) {
+    $("wishline").textContent = "Wish made. May it come true.";
+    chime(); celebrate();
+  }
+});
+
+// Tap anywhere on the wish page for a firework; the card tilts with the pointer
+if (id) document.addEventListener("pointerdown", e => {
+  if ($("giftbox").classList.contains("gone") && !e.target.closest("button,a,input")) burst(e.clientX, e.clientY);
+});
+else $("form").addEventListener("click", e => { if (e.target.closest("button")) tone(660, 0, .12, "sine", .1); });
+$("card").onpointermove = e => {
+  if (calm) return;
+  const r = $("card").getBoundingClientRect();
+  const rx = (.5 - (e.clientY - r.top) / r.height) * 8, ry = ((e.clientX - r.left) / r.width - .5) * 8;
+  $("card").style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+};
+$("card").onpointerleave = () => $("card").style.transform = "";
+
+// Printable A4 card, drawn on a canvas so emoji and Bangla text print correctly
+$("pdf").onclick = async () => {
+  if (!window.jspdf) return alert("PDF tool did not load. Check your internet and reload.");
+  await document.fonts.ready;
+  const [, art, , bg, card, ac, ink] = T[shown.theme] || T.gold;
+  const c = document.createElement("canvas"); c.width = 1240; c.height = 1754;
+  const x = c.getContext("2d");
+  x.fillStyle = bg; x.fillRect(0, 0, 1240, 1754);
+  x.fillStyle = card; x.fillRect(70, 70, 1100, 1614);
+  x.strokeStyle = ac; x.lineWidth = 12; x.strokeRect(100, 100, 1040, 1554);
+  x.lineWidth = 3; x.strokeRect(122, 122, 996, 1510);
+  x.fillStyle = ac;
+  for (const [px, py] of [[122,122],[1118,122],[122,1632],[1118,1632],[620,200]]) {
+    x.beginPath(); x.moveTo(px, py - 24); x.lineTo(px + 24, py); x.lineTo(px, py + 24); x.lineTo(px - 24, py); x.fill();
+  }
+  x.textAlign = "center";
+  const text = (str, y, size, col = ink, weight = 600) => {
+    x.fillStyle = col; x.font = `${weight} ${size}px 'Playfair Display','Noto Serif Bengali', serif`;
+    x.fillText(str, 620, y, 940);
+  };
+  text("Happy Birthday", 340, 110, ac, 800);
+  text(shown.name || "Friend", 460, 90, ink, 800);
+  if (!$("pic").hidden) {
+    await $("pic").decode();
+    x.save(); x.beginPath(); x.arc(620, 610, 120, 0, 6.3); x.clip();
+    x.drawImage($("pic"), 500, 490, 240, 240); x.restore();
+    x.strokeStyle = ac; x.lineWidth = 8; x.beginPath(); x.arc(620, 610, 120, 0, 6.3); x.stroke();
+  } else text(art, 660, 140);
+  if (shown.age) text("Celebrating " + shown.age + " wonderful years", 780, 50, ac);
+  text($("date").textContent, 845, 36);
+  const msg = $("msg").textContent;
+  let size = 48, lines;
+  do {
+    x.font = `600 ${size}px 'Playfair Display','Noto Serif Bengali', serif`;
+    lines = [];
+    for (const para of msg.split("\n")) {
+      let line = "";
+      for (const part of para.split(/(\s+)/)) {
+        if (line && x.measureText(line + part).width > 900) { lines.push(line.trim()); line = ""; }
+        line += part;
+      }
+      lines.push(line.trim());
+    }
+    size -= 2;
+  } while (lines.length * size * 1.5 > 560 && size > 18);
+  lines.forEach((l, i) => text(l, 950 + i * size * 1.5, size));
+  text("From: " + (shown.from || "Someone special"), 1570, 52, ac, 800);
+  const pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
+  pdf.addImage(c.toDataURL("image/jpeg", .92), "JPEG", 0, 0, 210, 297);
+  pdf.save("birthday-card.pdf");
+};
+
+// Decorations
+const make = (tag, cls, text, css) => {
+  const el = document.createElement(tag);
+  el.className = cls; el.textContent = text; el.style.cssText = css;
+  el.setAttribute("aria-hidden", "true");
+  return el;
+};
+const glow = ["#ffd97a","#ff6fa5","#7cf2c4","#8fb4ff","#d6a2ff"];
+for (let i = 0; i < 16; i++) $("lights").append(make("i", "", "", `--c:${glow[i % 5]}`));
+const petals = ["🌹","✦","🌸","✦","🤍"];
+for (let i = 0; i < 18; i++) document.body.append(make("span", "petal", petals[i % 5],
+  `left:${Math.random() * 100}%;font-size:${12 + Math.random() * 16}px;animation-duration:${8 + Math.random() * 9}s;animation-delay:-${Math.random() * 16}s`));
+[["💐","left:0"],["💐","right:0"]].forEach(([e, pos], i) =>
+  document.body.append(make("span", "side", e, `${pos};animation-delay:-${i}s`)));
+[["🌹","top:-14px;left:8%"],["🌹","top:-14px;right:8%"],["🌿","bottom:8px;left:12px"],["🌿","bottom:8px;right:12px"]].forEach(([e, pos]) =>
+  $("card").append(make("span", "corner", e, pos)));
+$("card").style.position = "relative";
+
+// Sparkle trail
+let lastSpark = 0;
+if (!calm) document.addEventListener("pointermove", e => {
+  if (Date.now() - lastSpark < 60) return;
+  lastSpark = Date.now();
+  const el = make("span", "trail", "✦", `left:${e.clientX}px;top:${e.clientY}px`);
+  document.body.append(el);
+  setTimeout(() => el.remove(), 1000);
+});
+
+// The picture WhatsApp and Messenger show for this person's link
+async function previewImage(d) {
+  await Promise.all(["90px 'Great Vibes'", "800 60px 'Playfair Display'"].map(f => document.fonts.load(f)));
+  const [, art, , bg, card, ac, ink] = T[d.theme];
+  const c = document.createElement("canvas"); c.width = 1200; c.height = 630;
+  const x = c.getContext("2d");
+  x.fillStyle = bg; x.fillRect(0, 0, 1200, 630);
+  x.fillStyle = card; x.fillRect(30, 30, 1140, 570);
+  x.strokeStyle = ac; x.lineWidth = 6; x.strokeRect(48, 48, 1104, 534);
+  x.textAlign = "center";
+  let mid = 600, width = 1000;
+  if (d.photo) {
+    const img = new Image(); img.src = d.photo; await img.decode();
+    x.save(); x.beginPath(); x.arc(300, 315, 200, 0, 6.3); x.clip();
+    x.drawImage(img, 100, 115, 400, 400); x.restore();
+    x.beginPath(); x.arc(300, 315, 200, 0, 6.3); x.stroke();
+    mid = 830; width = 580;
+  } else { x.font = "80px serif"; x.fillText(art, 600, 160); }
+  x.fillStyle = ac; x.font = "96px 'Great Vibes'"; x.fillText("Happy Birthday", mid, 260, width);
+  x.fillStyle = ink; x.font = "800 66px 'Playfair Display','Noto Serif Bengali'"; x.fillText(d.name, mid, 370, width);
+  x.fillStyle = ac; x.font = "34px 'Playfair Display'"; x.fillText("Tap to open your surprise", mid, 470, width);
+  let q = .85, out;
+  do { out = c.toDataURL("image/jpeg", q); q -= .1; } while (out.length > 280000 && q > .3);
+  return out;
+}
+
+const done = () => setTimeout(() => $("loader").classList.add("gone"), 900);
+if (id) openWish().finally(done); else { render(read()); done(); }
+</script>
+</body>
+</html>
